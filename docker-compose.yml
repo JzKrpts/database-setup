@@ -1,0 +1,29 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    platform: linux/arm64
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db 
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - .:/database-setup
+    command: uv run python /database-setup/manage.py runserver 0.0.0.0:8000
+
+  db:
+    image: postgres:17
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - "POSTGRES_HOST_AUTH_METHOD=trust"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+    
+volumes:
+  postgres_data:
